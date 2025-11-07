@@ -5,6 +5,13 @@ import { createCurvedPlane } from './utils/curvedPlaneGeometry';
 
 /**
  * Individual carousel card with curved geometry and image texture
+ * @param {string} imageUrl - URL of the image to display
+ * @param {[number, number, number]} position - Position in 3D space [x, y, z]
+ * @param {[number, number, number]} rotation - Rotation in radians [x, y, z]
+ * @param {number} scale - Scale multiplier
+ * @param {number} width - Width of the card
+ * @param {number} height - Height of the card
+ * @param {number} curveAmount - Amount of backward curve (0-1)
  */
 export function CarouselCard({
   imageUrl,
