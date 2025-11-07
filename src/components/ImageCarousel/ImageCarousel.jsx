@@ -20,7 +20,7 @@ export function ImageCarousel({
   curveAmount = 0.3,
 }) {
   const groupRef = useRef(); // Reserved for future use (e.g., imperative animations)
-  const { rotation, bind } = useDragRotation(0.95, 0.01);
+  const { rotation, bind } = useDragRotation(0.92, 0.008);
   const { viewport } = useThree();
 
   // Responsive adjustments based on viewport

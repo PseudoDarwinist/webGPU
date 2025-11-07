@@ -17,20 +17,21 @@ export function useDragRotation(dampingFactor = 0.95, sensitivity = 0.01) {
   const handlePointerDown = (e) => {
     e.stopPropagation();
     isDraggingRef.current = true;
-    lastPointerXRef.current = e.clientX;
+    lastPointerXRef.current = e.touches ? e.touches[0].clientX : e.clientX;
     velocityRef.current = 0; // Stop momentum when user grabs
   };
 
   const handlePointerMove = (e) => {
     if (!isDraggingRef.current) return;
 
-    const delta = e.clientX - lastPointerXRef.current;
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const delta = clientX - lastPointerXRef.current;
     const rotationDelta = delta * sensitivity;
 
     rotationRef.current += rotationDelta;
     velocityRef.current = rotationDelta; // Store velocity for momentum
 
-    lastPointerXRef.current = e.clientX;
+    lastPointerXRef.current = clientX;
   };
 
   const handlePointerUp = () => {
@@ -52,6 +53,9 @@ export function useDragRotation(dampingFactor = 0.95, sensitivity = 0.01) {
     onPointerMove: handlePointerMove,
     onPointerUp: handlePointerUp,
     onPointerLeave: handlePointerUp, // Stop dragging if pointer leaves
+    onTouchStart: handlePointerDown,
+    onTouchMove: handlePointerMove,
+    onTouchEnd: handlePointerUp,
   };
 
   return {
