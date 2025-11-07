@@ -86,6 +86,25 @@ export function ImageCarousel({
       {/* Environment lighting for reflections */}
       <Environment preset="city" />
 
+      {/* Ambient light for base illumination */}
+      <ambientLight intensity={0.4} />
+
+      {/* Directional light from front-top for highlights */}
+      <directionalLight
+        position={[5, 5, 5]}
+        intensity={1.2}
+        castShadow
+      />
+
+      {/* Spot light focused on center for emphasis */}
+      <spotLight
+        position={[0, 5, 0]}
+        angle={0.6}
+        penumbra={0.5}
+        intensity={0.8}
+        castShadow
+      />
+
       {/* Carousel group with drag interaction */}
       <group
         ref={groupRef}
