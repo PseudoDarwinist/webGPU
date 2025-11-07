@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three/webgpu';
 import { createCurvedPlane } from './utils/curvedPlaneGeometry';
@@ -15,13 +15,20 @@ export function CarouselCard({
   height = 2.67, // 3:4 aspect ratio
   curveAmount = 0.3,
 }) {
-  // Load texture
+  // Load texture (drei's useTexture handles disposal automatically)
   const texture = useTexture(imageUrl);
 
   // Create curved geometry (memoized for performance)
   const geometry = useMemo(() => {
     return createCurvedPlane(width, height, curveAmount, 32);
   }, [width, height, curveAmount]);
+
+  // Cleanup geometry on unmount or when dependencies change
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
 
   return (
     <mesh
