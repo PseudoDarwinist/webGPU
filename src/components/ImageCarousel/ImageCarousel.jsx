@@ -33,26 +33,52 @@ export function ImageCarousel({
     };
   }, [viewport.width, radius]);
 
-  // Calculate card positions and rotations
+  // Calculate card positions and rotations with depth layering
   const cards = useMemo(() => {
     if (images.length === 0) return [];
-    const cardCount = Math.min(images.length, visibleCardCount);
-    const angleStep = (Math.PI * 2) / cardCount;
+    const primaryCount = Math.min(images.length, visibleCardCount);
+    const allCards = [];
 
-    return images.slice(0, cardCount).map((imageUrl, index) => {
-      const angle = index * angleStep;
-
-      return {
+    // Primary layer - main visible cards
+    const primaryAngleStep = (Math.PI * 2) / primaryCount;
+    images.slice(0, primaryCount).forEach((imageUrl, index) => {
+      const angle = index * primaryAngleStep;
+      allCards.push({
         imageUrl,
         position: [
           Math.sin(angle) * adjustedRadius,
           0,
           Math.cos(angle) * adjustedRadius,
         ],
-        rotation: [0, -angle, 0], // Face toward center
-        scale: cardScale,
-      };
+        rotation: [0, -angle, 0],
+        scale: cardScale * 1.0, // Full scale
+        layer: 'primary',
+      });
     });
+
+    // Secondary layer - background depth cards (if enough images)
+    if (images.length > primaryCount) {
+      const secondaryCount = Math.min(images.length - primaryCount, 5);
+      const secondaryAngleStep = (Math.PI * 2) / secondaryCount;
+      const secondaryRadius = adjustedRadius * 1.4;
+
+      images.slice(primaryCount, primaryCount + secondaryCount).forEach((imageUrl, index) => {
+        const angle = index * secondaryAngleStep + primaryAngleStep / 2; // Offset from primary
+        allCards.push({
+          imageUrl,
+          position: [
+            Math.sin(angle) * secondaryRadius,
+            0,
+            Math.cos(angle) * secondaryRadius,
+          ],
+          rotation: [0, -angle, 0],
+          scale: cardScale * 0.7, // Smaller
+          layer: 'secondary',
+        });
+      });
+    }
+
+    return allCards;
   }, [images, visibleCardCount, adjustedRadius, cardScale]);
 
   return (
