@@ -19,7 +19,7 @@ export function ImageCarousel({
   cardHeight = 2.67,
   curveAmount = 0.3,
 }) {
-  const groupRef = useRef();
+  const groupRef = useRef(); // Reserved for future use (e.g., imperative animations)
   const { rotation, bind } = useDragRotation(0.95, 0.01);
   const { viewport } = useThree();
 
@@ -35,6 +35,7 @@ export function ImageCarousel({
 
   // Calculate card positions and rotations
   const cards = useMemo(() => {
+    if (images.length === 0) return [];
     const cardCount = Math.min(images.length, visibleCardCount);
     const angleStep = (Math.PI * 2) / cardCount;
 
@@ -67,7 +68,7 @@ export function ImageCarousel({
       >
         {cards.map((card, index) => (
           <CarouselCard
-            key={index}
+            key={`card-${index}-${card.imageUrl}`}
             imageUrl={card.imageUrl}
             position={card.position}
             rotation={card.rotation}
