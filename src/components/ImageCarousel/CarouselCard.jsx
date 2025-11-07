@@ -31,21 +31,31 @@ export function CarouselCard({
   }, [geometry]);
 
   return (
-    <mesh
-      position={position}
-      rotation={rotation}
-      scale={scale}
-      geometry={geometry}
-      castShadow
-      receiveShadow
-    >
-      <meshStandardMaterial
-        map={texture}
-        roughness={0.15}
-        metalness={0.05}
-        envMapIntensity={1.0}
-        side={THREE.DoubleSide}
-      />
-    </mesh>
+    <group position={position} rotation={rotation} scale={scale}>
+      {/* Background rounded box for depth */}
+      <mesh position={[0, 0, -0.02]}>
+        <boxGeometry args={[width + 0.1, height + 0.1, 0.02]} />
+        <meshStandardMaterial
+          color="#1a1a1a"
+          roughness={0.3}
+          metalness={0.7}
+        />
+      </mesh>
+
+      {/* Main curved card */}
+      <mesh
+        geometry={geometry}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial
+          map={texture}
+          roughness={0.15}
+          metalness={0.05}
+          envMapIntensity={1.0}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+    </group>
   );
 }
