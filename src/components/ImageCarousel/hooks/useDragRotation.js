@@ -1,0 +1,60 @@
+import { useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
+
+/**
+ * Custom hook for drag-based rotation with momentum
+ * @param {number} dampingFactor - How quickly velocity decays (0-1, higher = more friction)
+ * @param {number} sensitivity - Rotation speed multiplier
+ * @returns {object} { rotation, bind }
+ */
+export function useDragRotation(dampingFactor = 0.95, sensitivity = 0.01) {
+  const [isDragging, setIsDragging] = useState(false);
+  const rotationRef = useRef(0);
+  const velocityRef = useRef(0);
+  const lastPointerXRef = useRef(0);
+
+  const handlePointerDown = (e) => {
+    e.stopPropagation();
+    setIsDragging(true);
+    lastPointerXRef.current = e.clientX;
+    velocityRef.current = 0; // Stop momentum when user grabs
+  };
+
+  const handlePointerMove = (e) => {
+    if (!isDragging) return;
+
+    const delta = e.clientX - lastPointerXRef.current;
+    const rotationDelta = delta * sensitivity;
+
+    rotationRef.current += rotationDelta;
+    velocityRef.current = rotationDelta; // Store velocity for momentum
+
+    lastPointerXRef.current = e.clientX;
+  };
+
+  const handlePointerUp = () => {
+    setIsDragging(false);
+    // Velocity continues after release for momentum effect
+  };
+
+  // Animation loop for smooth momentum
+  useFrame(() => {
+    if (!isDragging && Math.abs(velocityRef.current) > 0.001) {
+      // Apply momentum when not dragging
+      rotationRef.current += velocityRef.current;
+      velocityRef.current *= dampingFactor; // Gradually slow down
+    }
+  });
+
+  const bind = {
+    onPointerDown: handlePointerDown,
+    onPointerMove: handlePointerMove,
+    onPointerUp: handlePointerUp,
+    onPointerLeave: handlePointerUp, // Stop dragging if pointer leaves
+  };
+
+  return {
+    rotation: rotationRef.current,
+    bind,
+  };
+}
