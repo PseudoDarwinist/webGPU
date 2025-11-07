@@ -7,6 +7,8 @@ import * as THREE from 'three/webgpu';
  * @param {number} curveAmount - Amount of backward curve (0 = flat, 1 = heavily curved)
  * @param {number} segments - Number of segments for smoothness
  * @returns {THREE.BufferGeometry}
+ * @note The caller is responsible for disposing the geometry when no longer needed.
+ * Call geometry.dispose() to free GPU memory.
  */
 export function createCurvedPlane(width = 2, height = 3, curveAmount = 0.3, segments = 32) {
   const geometry = new THREE.PlaneGeometry(width, height, segments, segments);
@@ -27,6 +29,9 @@ export function createCurvedPlane(width = 2, height = 3, curveAmount = 0.3, segm
     const z = -dist * dist * curveAmount;
     position.setZ(i, z);
   }
+
+  // Mark position attribute as needing update
+  position.needsUpdate = true;
 
   // Recompute normals for proper lighting
   geometry.computeVertexNormals();
