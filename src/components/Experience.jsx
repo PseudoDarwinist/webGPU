@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { OrbitControls } from "@react-three/drei";
 import { ImageCarousel } from "./ImageCarousel";
 
@@ -17,14 +18,15 @@ export const Experience = () => {
     <>
       <OrbitControls enablePan={false} enableZoom={false} />
 
-      {/* ImageCarousel replacing the cube */}
-      <ImageCarousel
-        images={SAMPLE_IMAGES}
-        radius={8}
-        cardWidth={2}
-        cardHeight={2.67}
-        curveAmount={0.3}
-      />
+      <Suspense fallback={null}>
+        <ImageCarousel
+          images={SAMPLE_IMAGES}
+          radius={8}
+          cardWidth={2}
+          cardHeight={2.67}
+          curveAmount={0.3}
+        />
+      </Suspense>
     </>
   );
 };
